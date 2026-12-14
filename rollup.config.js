@@ -2,7 +2,7 @@ import path from 'path';
 import babel from '@rollup/plugin-babel';
 import terser from '@rollup/plugin-terser';
 import replace from '@rollup/plugin-replace';
-import copy from 'rollup-plugin-copy';
+import { copyFiles } from './rollup/copy-files/index.js';
 import { minify } from 'terser';
 
 // Helpers
@@ -103,6 +103,7 @@ function buildConfig({ output, ecma }) {
   return {
     input: 'src/index.js',
     output: {
+      //dir: `dist/${output}/`,
       file: `dist/${output}/index.cjs`,
       format: 'cjs',
       exports: 'named',
@@ -136,30 +137,27 @@ function buildConfig({ output, ecma }) {
       }),
       ...(ecma < 2020 ? [babel(babelOptions)] : []),
       terser(terserOptions(ecma)),
-      copy({
-        targets: [
-          {
-            src: 'src/index.mjs',
-            dest: `dist/${output}/`,
-            transform: async (contents) => (
+      copyFiles([
+        {
+          src: 'src/index.mjs',
+          transform: async (contents) =>
+            (
               await minify(
                 // transform the extension of the source ESM file to output .cjs (it will be compiled to CommonJS)
                 contents.toString().replace('.js', '.cjs'),
                 { ecma }
               )
             ).code,
-          },
-          {
-            src: 'src/index.d.ts',
-            dest: `dist/${output}/`,
-            rename: 'index.d.ts',
-            transform: (contents) => minifyDts(contents.toString()),
-          },
-          { src: `package.npm-${output}.json`, dest: `dist/${output}/`, rename: 'package.json' },
-          { src: `README.npm-${output}.md`, dest: `dist/${output}/`, rename: 'README.md' },
-          { src: 'LICENSE', dest: `dist/${output}/` },
-        ],
-      }),
+        },
+        {
+          src: 'src/index.d.ts',
+          //rename: 'index.d.ts',
+          transform: (contents) => minifyDts(contents),
+        },
+        { src: `package.npm-${output}.json`, rename: 'package.json' },
+        { src: `README.npm-${output}.md`, rename: 'README.md' },
+        { src: 'LICENSE' },
+      ]),
     ],
   };
 }

@@ -50,7 +50,7 @@ describe('color functions', () => {
 
 });
 
-describe('strip', () => {
+describe('strip colors', () => {
   test(`ansis.strip() red`, () => {
     const received = ansis.strip('Hello \x1b[31mWorld\x1b[0m!');
     const expected = 'Hello World!';
@@ -72,18 +72,85 @@ describe('strip', () => {
     const expected = 'foo red bar bold baz';
     expect(received).toEqual(expected);
   });
+});
 
-  test(`ansis.strip() OSC 8 hyperlink`, () => {
+describe('strip OSC 8 hyperlink', () => {
+  test(`ansis.strip() OSC 8 hyperlink from ansis.link() terminated with BEL`, () => {
     const str = ansis.link('https://example.com', 'Click here');
     const received = ansis.strip(str);
     const expected = 'Click here';
     expect(received).toEqual(expected);
   });
 
-  test(`ansis.strip() styled OSC 8 hyperlink`, () => {
+  test(`ansis.strip() styled OSC 8 hyperlink from ansis.link() terminated with BEL`, () => {
     const str = ansis.blue.link('https://example.com', 'Click here');
     const received = ansis.strip(str);
     const expected = 'Click here';
     expect(received).toEqual(expected);
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink without BEL or ST`, () => {
+    const str = 'Before \x1b]8;;https://example.com';
+    expect(ansis.strip(str)).toEqual(str);
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink terminated with BEL`, () => {
+    const str = '\x1b[34mBefore \x1b]8;id=docs;https://example.com\x07Click here\x1b]8;;\x07 after\x1b[39m';
+    expect(ansis.strip(str)).toEqual('Before Click here after');
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink terminated with ST`, () => {
+    const str = '\x1b[34mBefore \x1b]8;id=docs;https://example.com\x1b\\Click here\x1b]8;;\x1b\\ after\x1b[39m';
+    expect(ansis.strip(str)).toEqual('Before Click here after');
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink opened with ST and closed with BEL`, () => {
+    const str = '\x1b[34mBefore \x1b]8;id=docs;https://example.com\x1b\\Click here\x1b]8;;\x07 after\x1b[39m';
+    expect(ansis.strip(str)).toEqual('Before Click here after');
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink opened with BEL and closed with ST`, () => {
+    const str = '\x1b[34mBefore \x1b]8;id=docs;https://example.com\x07Click here\x1b]8;;\x1b\\ after\x1b[39m';
+    expect(ansis.strip(str)).toEqual('Before Click here after');
+  });
+
+  test(`ansis.strip() adjacent OSC 8 hyperlinks terminated with ST and BEL`, () => {
+    const str = '\x1b]8;;https://example.com/one\x1b\\One\x1b]8;;\x1b\\ / \x1b]8;;https://example.com/two\x07Two\x1b]8;;\x07';
+    expect(ansis.strip(str)).toEqual('One / Two');
+  });
+
+  test(`ansis.strip() window title terminated with ST`, () => {
+    const str = 'Before \x1b]0;Window title\x1b\\after';
+    expect(ansis.strip(str)).toEqual('Before after');
+  });
+
+  test(`ansis.strip() window title terminated with BEL`, () => {
+    const str = 'Before \x1b]0;Window title\x07after';
+    expect(ansis.strip(str)).toEqual('Before after');
+  });
+
+  test(`ansis.strip() window title with backslash terminated with ST`, () => {
+    const str = 'Before \x1b]0;C:\\path\x1b\\after';
+    expect(ansis.strip(str)).toEqual('Before after');
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink with styled text terminated with BEL`, () => {
+    const str = '\x1b]8;;https://example.com\x07\x1b[31mClick here\x1b[39m\x1b]8;;\x07';
+    expect(ansis.strip(str)).toEqual('Click here');
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink with query and fragment terminated with ST`, () => {
+    const str = '\x1b]8;;https://example.com/?a=1&b=2;c#top\x1b\\Click here\x1b]8;;\x1b\\';
+    expect(ansis.strip(str)).toEqual('Click here');
+  });
+
+  test(`ansis.strip() OSC 8 closing sequence terminated with BEL`, () => {
+    const str = 'Before \x1b]8;;\x07after';
+    expect(ansis.strip(str)).toEqual('Before after');
+  });
+
+  test(`ansis.strip() OSC 8 hyperlink terminated with BEL without closing sequence`, () => {
+    const str = 'Before \x1b]8;;https://example.com\x07Click here';
+    expect(ansis.strip(str)).toEqual('Before Click here');
   });
 });

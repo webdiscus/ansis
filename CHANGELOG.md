@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.5.1 (2026-12-14)
+
+- fix(strip): removes OSC sequences terminated by BEL or ST, in any combination, #52
+
+  **Before:**
+  `ansis.strip()` removed an OSC sequence only when BEL terminated it.
+  An OSC 8 hyperlink or a window title terminated by ST stayed in the string.
+  When the opening sequence of a hyperlink was terminated by ST and the closing sequence by BEL,
+  the text of the link was removed together with the sequences.
+
 ## 4.5.0 (2026-11-01)
 
 - fix(color-support): prevent colors in piped or redirected output when `COLORTERM` is set, #54.

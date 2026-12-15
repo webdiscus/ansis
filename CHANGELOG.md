@@ -1,5 +1,34 @@
 # Changelog
 
+## 4.6.0 (2026-12-15)
+
+- feat(color-support): add the `stream` option to detect colors for an output stream other than stdout, #55
+
+  Auto-detection checks whether `process.stdout` is a TTY.
+  CLIs often write warnings and errors to `process.stderr`.
+  When only stdout or only stderr is redirected, such output got colors by the state of the wrong stream.
+
+  ```js
+  import { Ansis } from 'ansis';
+
+  const stderrColor = new Ansis({ stream: process.stderr });
+
+  console.error(stderrColor.yellow('Warning:'), 'file not found');
+  ```
+
+  The stream is used only to check for a TTY.
+  The color level, `FORCE_COLOR`, `NO_COLOR` and CLI flags come from `process` of the runtime.
+
+  Colors of `console.error()` output:
+
+  | Command | stdout | stderr | Without the `stream` option | With `{ stream: process.stderr }` |
+  |---------|--------|--------|-----------------------------|-----------------------------------|
+  | `node app.js 2> warn.log` | terminal | file | ✅ colors | ❌ no colors |
+  | `files=$(node app.js)`<br>shell command substitution | pipe | terminal | ❌ no colors | ✅ colors |
+
+  The shell command substitution `$(...)` reads stdout through a pipe.
+  `stderr` stays connected to the terminal.
+
 ## 4.5.1 (2026-12-14)
 
 - fix(strip): removes OSC sequences terminated by BEL or ST, in any combination, #52

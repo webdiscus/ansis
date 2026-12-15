@@ -101,20 +101,38 @@ let autoDetectLevel = (proc, env,  envKeys) => {
 };
 
 /**
- * @param {Object?} thisRef The globalThis or mock object used by unit tests.
+ * Detect the color level.
+ *
+ * The `options` object is the globalThis or an object with the same fields, e.g. a mock.
+ * If the object has `stream`, missing `process` falls back to `globalThis.process`.
+ *
+ * @param {Object} options The globalThis or a custom object.
+ * @param {Object?} options.process The process object, gives env, argv and platform.
+ * @param {Object?} options.stream The output stream, its `isTTY` enables colors. Defaults to `process.stdout`.
+ * @param {Object?} options.window The browser window object.
  * @return {number}
  */
-export const getLevel = (thisRef) => {
+export const getLevel = (options) => {
+  let thisRef = globalThis;
+  // Read `stream` only from a custom object.
+  // In Node.js REPL and `node -e`, `globalThis.stream` is the built-in `node:stream` module.
+  let customStream = options != thisRef && options.stream;
+
+  // A custom stream merges the object with globalThis.
+  // A missing `process` falls back to `globalThis.process`.
   // Note: In Deno 2.0+, the `process` is available globally
-  let proc = thisRef.process ?? {};
+  let proc = options.process || (customStream && thisRef.process) || {};
+  let stream = customStream || proc.stdout;
+
   let argv = proc.argv ?? [];
   let env = proc.env ?? {};
   let colorLevel = LEVEL_BW;
   let outputSupported;
 
-  // In Node.js, `process.stdout.isTTY` is `true` for TTY streams and `undefined` for non-TTY output.
+  // In Node.js, `stream.isTTY` is `true` for TTY streams and `undefined` for non-TTY output,
+  // e.g. `process.stderr.isTTY` is `undefined` when stderr is redirected to a file.
   // Other runtimes may not expose `isTTY`.
-  let isTTY = () => proc.stdout?.isTTY;
+  let isTTY = () => stream?.isTTY;
 
   // Detect CI environments.
   // Most CI tools set the `CI` ENV variable:
@@ -181,7 +199,7 @@ export const getLevel = (thisRef) => {
   }
 
   // Detect browser support
-  if (thisRef.window?.chrome) return LEVEL_TRUECOLOR;
+  if (options.window?.chrome) return LEVEL_TRUECOLOR;
 
   // Priority rule: auto-detected color < NO_COLOR < CLI flags < FORCE_COLOR
 

@@ -416,6 +416,36 @@ const ansis = safeAnsis(process.argv.includes('--save-to-log'))
 ```
 </details>
 
+<a name="output-stream"></a>
+### Output stream
+
+Auto-detection checks whether `process.stdout` is a TTY.
+To detect colors for another stream, e.g. `process.stderr` for warnings and errors, pass the stream to the constructor:
+
+```js
+import ansis, { Ansis } from 'ansis';
+
+const stderrColor = new Ansis({ stream: process.stderr });
+
+console.log(ansis.green('Done'));
+console.error(stderrColor.yellow('Warning:'), 'file not found');
+```
+
+The stream is used only to check for a TTY.
+The color level, `FORCE_COLOR`, `NO_COLOR` and CLI flags come from `process` of the runtime.
+An object with `process` and `stream` uses the given `process`.
+
+Colors of the example output for different commands:
+
+| Command                                                | stdout   | stderr   | `ansis.green('Done')` | `stderrColor.yellow('Warning:')` |
+|:-------------------------------------------------------|:---------|:---------|:----------------------|:---------------------------------|
+| `node app.js`                                          | terminal | terminal | colors                | colors                           |
+| `node app.js 2> warn.log`                              | terminal | file     | colors                | no colors                        |
+| `files=$(node app.js)`<br>shell command substitution   | pipe     | terminal | no colors             | colors                           |
+
+The shell command substitution `$(...)` reads stdout through a pipe.
+stderr stays connected to the terminal.
+
 
 <a name="auto-detection"></a>
 ### Auto-detection
@@ -447,6 +477,7 @@ Ansis detects color support from the runtime environment in this order:
    - unknown terminals -> 16 colors
 
 Colors are enabled only for a TTY, CI, and the `PM2` and `Next.js` runtimes.
+The TTY check uses `process.stdout`, see [Output stream](#output-stream) for another stream.
 Output to a pipe or a file has no colors, even when `COLORTERM` is set.
 To explicitly enable colors in non-TTY environments, use `FORCE_COLOR`.
 

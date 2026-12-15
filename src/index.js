@@ -110,7 +110,9 @@ let createStyle = (parent, { open = EMPTY_STRING, close = EMPTY_STRING, f: forma
 };
 
 function Ansis (option = globalThis) {
-  // Number option is a strict color level; object option is treated as mock globalThis.
+  // Number option is a strict color level.
+  // Object option is used in place of globalThis for color detection, see `getLevel()`.
+  // E.g. `{ stream: process.stderr }` detects colors for stderr.
   let level = typeof option == 'number' ? option : getLevel(option);
 
   let styles = {};

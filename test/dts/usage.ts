@@ -13,6 +13,16 @@ const pink = ansis.hex('#FF75D1');
 const ansis2 = new Ansis();
 log(ansis2.cyan('new instance'));
 
+// create new instance for the stderr stream
+// `types: []` in tsconfig, so declare a stream with fields of the Node.js `process.stderr`
+declare const stderr: { isTTY?: boolean; fd: number; write(s: string): boolean };
+const stderrColor = new Ansis({ stream: stderr });
+log(stderrColor.yellow('warning'));
+
+// stream without `isTTY` is valid, e.g. a non-TTY stream
+const pipeColor = new Ansis({ stream: { fd: 1 } });
+log(pipeColor.red('no colors'));
+
 // Extend base colors
 ansis.extend({
   pink: '#FF75D1',

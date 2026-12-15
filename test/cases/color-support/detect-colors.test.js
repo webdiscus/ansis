@@ -2,6 +2,7 @@ import { expect, describe, test } from 'vitest';
 
 import { getLevel } from '../../../src/color-support.js';
 import { LEVEL_BW, LEVEL_16COLORS, LEVEL_256COLORS, LEVEL_TRUECOLOR } from '../../../src/color-levels.js';
+import { withGlobals } from '../../utils/helpers.js';
 
 describe('color level', () => {
   test(`Any unknown terminal should support 16 colors`, () => {
@@ -1001,6 +1002,49 @@ describe('TERM=dumb priority', () => {
         stderr: {},
       },
     });
+    expect(received).toEqual(LEVEL_BW);
+  });
+});
+
+describe('globalThis collisions', () => {
+  // In Node.js REPL and `node -e`, built-in modules are globals, e.g. `globalThis.stream` is `node:stream`.
+  const ttyProcess = {
+    platform: 'linux',
+    env: { TERM: 'xterm-256color' },
+    argv: [],
+    stdout: { isTTY: true },
+  };
+
+  const pipeProcess = {
+    platform: 'linux',
+    env: { TERM: 'xterm-256color' },
+    argv: [],
+    stdout: {},
+  };
+
+  test(`globalThis.stream without isTTY does not disable colors`, () => {
+    // the built-in `node:stream` module has no `isTTY`
+    const received = withGlobals({ process: ttyProcess, stream: function Stream() {} }, () => getLevel(globalThis));
+    expect(received).toEqual(LEVEL_256COLORS);
+  });
+
+  test(`globalThis.stream with isTTY does not enable colors`, () => {
+    const received = withGlobals({ process: pipeProcess, stream: { isTTY: true } }, () => getLevel(globalThis));
+    expect(received).toEqual(LEVEL_BW);
+  });
+
+  test(`object without process does not read globalThis.process`, () => {
+    const received = withGlobals({ process: ttyProcess }, () => getLevel({}));
+    expect(received).toEqual(LEVEL_BW);
+  });
+
+  test(`browser object without process does not read globalThis.process`, () => {
+    const received = withGlobals({ process: ttyProcess }, () => getLevel({ window: {} }));
+    expect(received).toEqual(LEVEL_BW);
+  });
+
+  test(`object with process ignores globalThis.stream`, () => {
+    const received = withGlobals({ stream: { isTTY: true } }, () => getLevel({ process: pipeProcess }));
     expect(received).toEqual(LEVEL_BW);
   });
 });

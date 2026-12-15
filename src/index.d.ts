@@ -219,10 +219,11 @@ declare const
   /**
    * @param {number|object} [o] Constructor overload:
    * - number: color level: 0 - no colors, 1 - 16 colors, 2 - 256 colors, 3 - truecolor.
-   * - object: mock globalThis used for color auto-detection.
+   * - object: used in place of globalThis for color auto-detection.
+   *   `{ stream: process.stderr }` detects colors for stderr.
    * Defaults to globalThis.
    */
-  Ansis: new (o?: N | object) => A,
+  Ansis: new (o?: N | { stream?: { isTTY?: boolean } } | object) => A,
   // declare all styles and colors of type Ansis
   a: A,
   fg: Q,

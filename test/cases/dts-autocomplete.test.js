@@ -98,6 +98,12 @@ describe('autocomplete of the d.ts', () => {
     expect(missing(names, [...styles, ...colors, ...bgColors, ...methods])).toEqual([]);
   });
 
+  test('constructor object suggests the stream option', () => {
+    const names = completions(`import { Ansis } from 'ansis';\nnew Ansis({ ${CURSOR} });`);
+
+    expect(missing(names, ['stream'])).toEqual([]);
+  });
+
   test('extended instance suggests custom colors and their background colors', () => {
     const names = completions(
       `import ansis from 'ansis';\nconst color = ansis.extend({ pink: '#FF75D1', orange: '#FFAB40' });\ncolor.${CURSOR}`

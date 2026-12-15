@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { Ansis } from 'ansis';
+import { withGlobals } from '../../utils/helpers.js';
 
 describe('constructor options', () => {
   test(`default globalThis`, () => {
@@ -77,5 +78,50 @@ describe('constructor options', () => {
     });
 
     expect(ansis.level).toEqual(3);
+  });
+
+  test(`default globalThis ignores globalThis.stream`, () => {
+    // In Node.js REPL and `node -e`, `globalThis.stream` is the built-in `node:stream` module.
+    const ansis = withGlobals(
+      {
+        process: { platform: 'linux', env: { TERM: 'xterm' }, argv: [], stdout: { isTTY: true } },
+        stream: function Stream() {},
+      },
+      () => new Ansis(),
+    );
+
+    expect(ansis.level).toEqual(1);
+    expect(ansis.red('foo')).toEqual('\x1b[31mfoo\x1b[39m');
+  });
+
+  test(`empty object does not read globalThis.process`, () => {
+    const ansis = withGlobals(
+      { process: { platform: 'linux', env: { TERM: 'xterm' }, argv: [], stdout: { isTTY: true } } },
+      () => new Ansis({}),
+    );
+
+    expect(ansis.level).toEqual(0);
+  });
+
+  test(`stream option enables colors for a TTY stream`, () => {
+    const ansis = new Ansis({
+      process: { platform: 'linux', env: { TERM: 'xterm' }, argv: ['node', 'test.js'], stdout: { isTTY: false } },
+      stream: { isTTY: true },
+    });
+
+    expect(ansis.level).toEqual(1);
+    expect(ansis.isSupported()).toEqual(true);
+    expect(ansis.red('foo')).toEqual('\x1b[31mfoo\x1b[39m');
+  });
+
+  test(`stream option disables colors for a redirected stream`, () => {
+    const ansis = new Ansis({
+      process: { platform: 'linux', env: { TERM: 'xterm' }, argv: ['node', 'test.js'], stdout: { isTTY: true } },
+      stream: { isTTY: false },
+    });
+
+    expect(ansis.level).toEqual(0);
+    expect(ansis.isSupported()).toEqual(false);
+    expect(ansis.red('foo')).toEqual('foo');
   });
 });

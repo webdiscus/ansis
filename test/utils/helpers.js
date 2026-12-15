@@ -57,6 +57,34 @@ const getDefaultProcessEnv = () => {
 export const esc = (str) => str.replace(/\x1b/g, '\\x1b');
 
 /**
+ * Replace globals while the callback runs, then restore them.
+ * A global that did not exist before is deleted after the callback.
+ *
+ * @param {Record<string, any>} globals The globals to set, e.g. `{ process: mock, stream: {} }`.
+ * @param {() => any} callback
+ * @returns {any} The callback result.
+ */
+export const withGlobals = (globals, callback) => {
+  const originals = {};
+  for (const name in globals) {
+    originals[name] = Object.getOwnPropertyDescriptor(globalThis, name);
+    // Define a data property in place of an assignment.
+    // In Node.js, `globalThis.process` has a getter and a setter.
+    // An assignment calls the setter and modifies the value that the original getter returns.
+    // The original descriptor then does not restore the original value.
+    Object.defineProperty(globalThis, name, { value: globals[name], writable: true, configurable: true });
+  }
+  try {
+    return callback();
+  } finally {
+    for (const name in originals) {
+      if (originals[name]) Object.defineProperty(globalThis, name, originals[name]);
+      else delete globalThis[name];
+    }
+  }
+};
+
+/**
  * Return content of file as string.
  *
  * @param {string} file

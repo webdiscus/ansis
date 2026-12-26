@@ -1,4 +1,4 @@
-# Contributing in html-bundler-webpack-plugin
+# Contributing to ansis
 
 - [Questions and Suggestions](#question)
 - [Issues and Bugs](#issue)
@@ -8,7 +8,7 @@
 
 ## <a name="question"></a> Got a Question or Suggestion?
 
-If you have questions or suggestions, please create a new [discussion](https://github.com/webdiscus/html-bundler-webpack-plugin/discussions).
+If you have questions or suggestions, please create a new [discussion](https://github.com/webdiscus/ansis/discussions).
 
 
 ## <a name="issue"></a> Found an Issue or Bug?
@@ -22,8 +22,7 @@ Tell us versions of your environment:
 
 - OS: macOS, Linux, Windows
 - version of Node.js
-- version of Webpack
-- version of the Plugin
+- version of ansis
 - the use-case that fails
 
 Ideally create a small repository with a reproducible issue.
@@ -70,7 +69,7 @@ The footer should contain a [closing reference to an issue](https://help.github.
 Examples:
 
 ```
-docs(readme): unpdate usage cases
+docs(readme): update usage cases
 ```
 
 ```
@@ -88,7 +87,7 @@ Must be one of the following:
 - **perf**: a code change that improves performance
 - **refactor**: a code change that neither fixes a bug nor adds a feature
 - **style**: changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons)
-- **test**: addition of or updates to Jest tests
+- **test**: addition of or updates to Vitest tests
 
 ### Scope
 

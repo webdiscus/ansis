@@ -3,7 +3,7 @@ import { esc } from '../../utils/helpers.js';
 
 import '../../env/truecolor.js';
 
-import ansis, { bold, green, hex, red } from 'ansis';
+import ansis, { Ansis, bold, green, hex, red } from 'ansis';
 
 describe('convert function argument to string', () => {
   test(`no argument`, () => {
@@ -113,6 +113,28 @@ describe('convert function argument to string', () => {
     const set = new Set(['Hello', 'world']);
     const received = ansis.green([...set]);
     const expected = '\x1b[32mHello,world\x1b[39m';
+    expect(received).toEqual(expected);
+  });
+});
+
+describe('convert function argument to string without colors', () => {
+  const noColor = new Ansis(0);
+
+  test(`falsy value 0`, () => {
+    const received = noColor.red(0);
+    const expected = '0';
+    expect(received).toEqual(expected);
+  });
+
+  test(`falsy value false`, () => {
+    const received = noColor.red(false);
+    const expected = 'false';
+    expect(received).toEqual(expected);
+  });
+
+  test(`falsy value NaN`, () => {
+    const received = noColor.red(NaN);
+    const expected = 'NaN';
     expect(received).toEqual(expected);
   });
 });

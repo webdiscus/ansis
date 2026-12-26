@@ -43,8 +43,8 @@ let createStyle = (parent, { open = EMPTY_STRING, close = EMPTY_STRING, f: forma
   let styleFn = (arg, ...values) => {
     // if the argument is empty or null, return an empty string
     if (!arg) {
-      // reset has no closing sequence, without argument it returns the reset code
-      if (!close) return open;
+      // reset has no closing sequence; a style without colors has no opening sequence either
+      if (open && !close) return open;
       // null == arg || '' === arg
       if ((arg ?? EMPTY_STRING) === EMPTY_STRING) return EMPTY_STRING;
       // fall through to stringify `false`, `0`, or `NaN`

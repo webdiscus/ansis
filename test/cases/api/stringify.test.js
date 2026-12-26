@@ -3,7 +3,7 @@ import { esc } from '../../utils/helpers.js';
 
 import '../../env/truecolor.js';
 
-import ansis, { bold, green, hex, red } from 'ansis';
+import ansis, { Ansis, bold, green, hex, red } from 'ansis';
 
 describe('convert function argument to string', () => {
   test(`no argument`, () => {
@@ -185,5 +185,121 @@ describe('handling numbers', () => {
     const received = ansis.green(['foo', 'bar']);
     const expected = '\x1b[32mfoo,bar\x1b[39m';
     expect(esc(received)).toEqual(esc(expected));
+  });
+});
+
+describe('stringify arguments with color support', () => {
+  const ansis = new Ansis(1);
+
+  test(`no argument`, () => {
+    const received = ansis.green();
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`undefined`, () => {
+    const received = ansis.green(undefined);
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`null`, () => {
+    const received = ansis.green(null);
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`empty string`, () => {
+    const received = ansis.green('');
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`true`, () => {
+    const received = ansis.green(true);
+    const expected = '\x1b[32mtrue\x1b[39m';
+    expect(received).toEqual(expected);
+  });
+
+  test(`false`, () => {
+    const received = ansis.green(false);
+    const expected = '\x1b[32mfalse\x1b[39m';
+    expect(received).toEqual(expected);
+  });
+
+  test(`falsy value 0`, () => {
+    const received = ansis.green(0);
+    const expected = '\x1b[32m0\x1b[39m';
+    expect(received).toEqual(expected);
+  });
+
+  test(`NaN`, () => {
+    const received = ansis.green(100 / '5px');
+    const expected = '\x1b[32mNaN\x1b[39m';
+    expect(received).toEqual(expected);
+  });
+
+  test(`Infinity`, () => {
+    const received = ansis.green(1 / 0);
+    const expected = '\x1b[32mInfinity\x1b[39m';
+    expect(received).toEqual(expected);
+  });
+});
+
+describe('stringify arguments without color support', () => {
+  const ansis = new Ansis(0);
+
+  test(`no argument`, () => {
+    const received = ansis.green();
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`undefined`, () => {
+    const received = ansis.green(undefined);
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`null`, () => {
+    const received = ansis.green(null);
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`empty string`, () => {
+    const received = ansis.green('');
+    const expected = '';
+    expect(received).toEqual(expected);
+  });
+
+  test(`true`, () => {
+    const received = ansis.green(true);
+    const expected = 'true';
+    expect(received).toEqual(expected);
+  });
+
+  test(`false`, () => {
+    const received = ansis.green(false);
+    const expected = 'false';
+    expect(received).toEqual(expected);
+  });
+
+  test(`falsy value 0`, () => {
+    const received = ansis.green(0);
+    const expected = '0';
+    expect(received).toEqual(expected);
+  });
+
+  test(`NaN`, () => {
+    const received = ansis.green(100 / '5px');
+    const expected = 'NaN';
+    expect(received).toEqual(expected);
+  });
+
+  test(`Infinity`, () => {
+    const received = ansis.green(1 / 0);
+    const expected = 'Infinity';
+    expect(received).toEqual(expected);
   });
 });

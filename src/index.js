@@ -41,13 +41,12 @@ let createStyle = (parent, { open = EMPTY_STRING, close = EMPTY_STRING, f: forma
    * @return {string}
    */
   let styleFn = (arg, ...values) => {
-    // if the argument is empty or null, return an empty string
-    if (!arg) {
-      // reset has no closing sequence, without argument it returns the reset code
-      if (!close) return open;
-      // null == arg || '' === arg
-      if ((arg ?? EMPTY_STRING) === EMPTY_STRING) return EMPTY_STRING;
-      // fall through to stringify `false`, `0`, or `NaN`
+    // null == arg || '' === arg
+    // `false`, `0` and `NaN` are stringified below
+    if ((arg ?? EMPTY_STRING) === EMPTY_STRING) {
+      // The style `reset` has no closing code and returns the reset code.
+      // Other styles return an empty string.
+      return close ? EMPTY_STRING : open;
     }
 
     // Render string

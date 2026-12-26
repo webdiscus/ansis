@@ -1,5 +1,26 @@
 # Changelog
 
+## 4.6.1 (2026-12-26)
+
+- fix: convert `0`, `false` and `NaN` to a string when colors are disabled
+
+  Since 4.3.1, a style function returned an empty string for these values when colors were disabled.
+
+  | Call | Colors enabled | Before, colors disabled | After, colors disabled |
+  |------|----------------|-------------------------|------------------------|
+  | `red(0)` | `0` in red | `''` | `'0'` |
+  | `red(false)` | `false` in red | `''` | `'false'` |
+  | `red(NaN)` | `NaN` in red | `''` | `'NaN'` |
+
+  The values `null`, `undefined` and `''` give an empty string, as before.
+
+- fix: `reset()` and `visible()` ignored the values `0`, `false` and `NaN` when colors were enabled
+
+  | Call | Before | After |
+  |------|--------|-------|
+  | `reset(0)` | `\e[0m` | `\e[0m0` |
+  | `visible(0)` | `''` | `'0'` |
+
 ## 4.6.0 (2026-12-15)
 
 - feat(color-support): add the `stream` option to detect colors for an output stream other than stdout, #55

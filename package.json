@@ -55,7 +55,7 @@
     "test:types": "vitest run ./test/cases/types.test.ts",
     "test:dts": "tsc -p test/dts",
     "test:autocomplete": "vitest run ./test/cases/dts-autocomplete.test.js",
-    "test:unit": "vitest run ./test/cases/unit.test.js",
+    "test:unit": "vitest run ./test/cases/color-conversion.test.js",
     "test:no-color": "vitest run ./test/cases/color-support/no-color.test.js",
     "test:ansi16": "vitest run ./test/cases/color-support/ansi16.test.js",
     "test:ansi256": "vitest run ./test/cases/color-support/ansi256.test.js",

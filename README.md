@@ -17,7 +17,7 @@
 ![Ansis demo](https://github.com/webdiscus/ansis/raw/master/docs/img/ansis-demo.png)
 
 ANSI color library for use in terminals, CI environments, and Chromium-based browsers.\
-Ansis is focused on small size and [speed](#benchmark) while providing rich [functionality](./docs/compare.md) and handling [edge cases](#handling-input-arguments).
+Ansis is focused on small size and [speed](./docs/benchmarks.md) while providing rich [functionality](./docs/compare.md) and handling [edge cases](#handling-input-arguments).
 
 ```js
 // Named imports - for cleaner, more readable code
@@ -84,7 +84,7 @@ Ansis is the fastest when using 2 or more styles, which is the common real-world
 - [Nested templates](#nested-templates): `` red`Error: ${cyan`file.js`} not found` `` - no string concatenations
 
 **🛠️ Utilities**
-- [Strip ANSI codes](#strip): `ansis.strip(red('text'))` → plain `'text'`
+- [Strip ANSI codes](./docs/testing.md#strip-ansi-codes): `ansis.strip(red('text'))` → plain `'text'`
 - [Hyperlink](#hyperlink): `blue.link('https://...', 'Click here')`, `link('https://...')`
 - Raw escape codes: `open` / `close` - `` `${red.open}Error${red.close} file not found` ``
 

@@ -10,6 +10,6 @@
   },
   "files": [
     "usage.ts",
-    "../cases/types.test.ts"
+    "types.ts"
   ]
 }

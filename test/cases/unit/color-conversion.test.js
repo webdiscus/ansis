@@ -1,6 +1,6 @@
 import { expect, describe, test } from 'vitest';
 
-import { hexToRgb, rgbToAnsi256, ansi256To16 } from '../../src/color-math.js';
+import { hexToRgb, rgbToAnsi256, ansi256To16 } from '../../../src/color-math.js';
 
 let rgbToAnsi16 = (r, g, b) => ansi256To16(rgbToAnsi256(r, g, b));
 

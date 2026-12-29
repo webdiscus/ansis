@@ -147,21 +147,26 @@ function Ansis (option = globalThis) {
      *
      * RegExp parts:
      *
-     * - ][^]*(?:|\\) - OSC sequence terminated by BEL or ST (e.g. OSC 8 hyperlink),
-     *                                 the text of the sequence excludes ESC, so the match ends at the first ST
-     * - \u001b\[[0-?]*[ -/]*(?:[@-~]|$) - CSI sequence: parameter bytes (0x30-0x3F, digits and
-     *                        `:;<=>?`, e.g. colon sub-parameters in `38:2::255:0:0` or the `>` in
-     *                        `>4;2`), intermediate bytes (0x20-0x2F, e.g. the space in `5 q`),
-     *                        and a final byte (0x40-0x7E); an unterminated sequence at the end
-     *                        of the string is removed as well
-     * - \u001b[[()#;?]*[\dA-ORZcf-nqry=><] - other escape sequences, e.g. charset selection
-     *                        (`\u001b(B`), save/restore cursor (`\u001b7`, `\u001b8`), reset (`\u001bc`)
-     * - \u009b[0-?]*[ -/]*(?:[@-~]|$) - CSI sequence introduced by the C1 control character
+     * - ][^]*(?:|\\) - OSC sequence, e.g. a hyperlink or a window title:
+     *   - ] - start
+     *   - [^]* - text, ends at the first BEL or ESC
+     *   - (?:|\\) - end, BEL or ST
+     *
+     * - (?:\[|)[0-?]*[ -/]*[@-~]? - CSI sequence (ECMA-48), e.g. a color or a cursor command:
+     *   - (?:\[|) - start, as two characters or as one C1 character
+     *   - [0-?]* - parameters, e.g. numbers of a color
+     *   - [ -/]* - intermediate characters, e.g. the space in the cursor shape command
+     *   - [@-~]? - final character, optional to remove an unterminated sequence
+     *
+     * - [ -/]*[0-OQ-WYZ`-~] - short escape sequence (ECMA-35), e.g. save cursor or charset:
+     *   -  - start
+     *   - [ -/]* - intermediate characters, e.g. the parenthesis in the charset command
+     *   - [0-OQ-WYZ`-~] - final character, except the characters that start or end long sequences
      *
      * @param {string} str
      * @return {string}
      */
-    strip: (str) => str.replace(/\u001b][^\u0007\u001b]*(?:\u0007|\u001b\\)|\u001b(?:\[[0-?]*[ -/]*(?:[@-~]|$)|[[()#;?]*[\dA-ORZcf-nqry=><])|\u009b[0-?]*[ -/]*(?:[@-~]|$)/g, EMPTY_STRING),
+    strip: (str) => str.replace(/][^]*(?:|\\)|(?:\[|)[0-?]*[ -/]*[@-~]?|[ -/]*[0-OQ-WYZ`-~]/g, EMPTY_STRING),
 
     /**
      * Extends the current instance with custom styles.

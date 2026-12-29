@@ -1,8 +1,25 @@
 # Changelog
 
+## 4.6.2 (2026-12-29)
+
+- fix(strip): remove all CSI sequences and short escape sequences completely, #63
+
+  **Before:**
+  `ansis.strip()` knew only a part of the sequences.
+  It left a part of an unknown sequence in the string, or removed a part of the text.
+
+  | Sequence | String | Before | After |
+  |----------|--------|--------|-------|
+  | color with colons | `\e[38:2::255:0:0mfoo` | `:2::255:0:0mfoo` | `foo` |
+  | cursor shape | `\e[5 qfoo` | ` qfoo` | `foo` |
+  | save cursor | `\e7foo` | `oo` | `foo` |
+  | save cursor before a number | `\e72026 foo` | ` foo` | `2026 foo` |
+
+  Colors, styles and links created by Ansis were always removed correctly.
+
 ## 4.6.1 (2026-12-26)
 
-- fix: convert `0`, `false` and `NaN` to a string when colors are disabled
+- fix: convert `0`, `false` and `NaN` to a string when colors are disabled, #60
 
   Since 4.3.1, a style function returned an empty string for these values when colors were disabled.
 

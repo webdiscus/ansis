@@ -74,6 +74,30 @@ describe('strip colors', () => {
   });
 });
 
+describe('strip CSI sequences', () => {
+  test(`ansis.strip() colon sub-parameters`, () => {
+    expect(ansis.strip('\x1b[38:2::255:0:0mfoo\x1b[0m')).toEqual('foo');
+    expect(ansis.strip('\x1b[4:3mfoo\x1b[24m')).toEqual('foo');
+    expect(ansis.strip('\x1b[58:2::255:0:0mfoo')).toEqual('foo');
+  });
+
+  test(`ansis.strip() private parameter bytes`, () => {
+    expect(ansis.strip('\x1b[>4;2mfoo')).toEqual('foo');
+    expect(ansis.strip('\x1b[=5ufoo\x1b[<u')).toEqual('foo');
+    expect(ansis.strip('\x1b[?25lfoo\x1b[?25h')).toEqual('foo');
+  });
+
+  test(`ansis.strip() intermediate bytes and other final bytes`, () => {
+    expect(ansis.strip('\x1b[5 qfoo')).toEqual('foo');
+    expect(ansis.strip('\x1b[8;24;80tfoo')).toEqual('foo');
+    expect(ansis.strip('\x1b[sfoo\x1b[u')).toEqual('foo');
+  });
+
+  test(`ansis.strip() save/restore cursor keeps the following text`, () => {
+    expect(ansis.strip('\x1b7foo\x1b8')).toEqual('foo');
+  });
+});
+
 describe('strip OSC 8 hyperlink', () => {
   test(`ansis.strip() OSC 8 hyperlink from ansis.link() terminated with BEL`, () => {
     const str = ansis.link('https://example.com', 'Click here');

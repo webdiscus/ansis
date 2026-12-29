@@ -149,16 +149,19 @@ function Ansis (option = globalThis) {
      *
      * - ][^]*(?:|\\) - OSC sequence terminated by BEL or ST (e.g. OSC 8 hyperlink),
      *                                 the text of the sequence excludes ESC, so the match ends at the first ST
-     * - [] - ensures that CSI sequence starts with ANSI escape sequence
-     * - [[()#;?]* - optional CSI sequence used for device control
-     * - (?:\d+(?:;\d*)*)?  - (optimized version from spec.: `(?:[0-9]{1,4}(?:;[0-9]{0,4})*)?`) - CSI parameter bytes,
-     *                        list of numbers separated by semicolons, (e.g., 1;31;42)
-     * - [\dA-ORZcf-nqry=><] - final byte, determines the type of CSI sequence
+     * - \u001b\[[0-?]*[ -/]*(?:[@-~]|$) - CSI sequence: parameter bytes (0x30-0x3F, digits and
+     *                        `:;<=>?`, e.g. colon sub-parameters in `38:2::255:0:0` or the `>` in
+     *                        `>4;2`), intermediate bytes (0x20-0x2F, e.g. the space in `5 q`),
+     *                        and a final byte (0x40-0x7E); an unterminated sequence at the end
+     *                        of the string is removed as well
+     * - \u001b[[()#;?]*[\dA-ORZcf-nqry=><] - other escape sequences, e.g. charset selection
+     *                        (`\u001b(B`), save/restore cursor (`\u001b7`, `\u001b8`), reset (`\u001bc`)
+     * - \u009b[0-?]*[ -/]*(?:[@-~]|$) - CSI sequence introduced by the C1 control character
      *
      * @param {string} str
      * @return {string}
      */
-    strip: (str) => str.replace(/][^]*(?:|\\)|[][[()#;?]*(?:\d+(?:;\d*)*)?[\dA-ORZcf-nqry=><]/g, EMPTY_STRING),
+    strip: (str) => str.replace(/\u001b][^\u0007\u001b]*(?:\u0007|\u001b\\)|\u001b(?:\[[0-?]*[ -/]*(?:[@-~]|$)|[[()#;?]*[\dA-ORZcf-nqry=><])|\u009b[0-?]*[ -/]*(?:[@-~]|$)/g, EMPTY_STRING),
 
     /**
      * Extends the current instance with custom styles.

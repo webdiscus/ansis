@@ -184,7 +184,7 @@ type Ansis = {
   isSupported(): boolean;
 
   /**
-   * Remove ANSI styling codes.
+   * Removes ANSI codes of colors, styles, cursor commands and links.
    *
    * @param {string} s
    * @return {string}
@@ -209,8 +209,7 @@ type Ansis = {
    * @return {Ansis} Return extended instance contained both variants: foreground and background color names.
    */
   extend<U extends S>(c: Record<U, S | { open: S; close: S }>): A & Record<U | `bg${Capitalize<U>}`, A>;
-} & // Dynamic properties
-{ [K in AnsiStyles | AnsiColors]: A };
+} & { [K in AnsiStyles | AnsiColors]: A }; // Dynamic properties
 
 // Note: define constants with only unique declarations,
 // E.g. the methods rgb and bgRgb have the same arguments and return, therefore we need it only once.

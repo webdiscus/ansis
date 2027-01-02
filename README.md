@@ -84,7 +84,7 @@ Ansis is the fastest when using 2 or more styles, which is the common real-world
 - [Nested templates](#nested-templates): `` red`Error: ${cyan`file.js`} not found` `` - no string concatenations
 
 **🛠️ Utilities**
-- [Strip ANSI codes](./docs/testing.md#strip-ansi-codes): `ansis.strip(red('text'))` → plain `'text'`
+- [Strip ANSI codes](./docs/testing.md#strip-ansi-codes): `ansis.strip()` removes ANSI codes of colors, styles, cursor commands and links
 - [Hyperlink](#hyperlink): `blue.link('https://...', 'Click here')`, `link('https://...')`
 - Raw escape codes: `open` / `close` - `` `${red.open}Error${red.close} file not found` ``
 

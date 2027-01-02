@@ -343,3 +343,25 @@ describe('strip OSC, window title', () => {
     expect(ansis.strip(str)).toEqual('Before after');
   });
 });
+
+describe('strip string sequences (DCS, APC, PM, SOS)', () => {
+  test(`ansis.strip() DCS sequence terminated with ST`, () => {
+    const str = 'Before \x1bPz$rg\x1b\\after';
+    expect(ansis.strip(str)).toEqual('Before after');
+  });
+
+  test(`ansis.strip() APC sequence (kitty graphics) terminated with ST`, () => {
+    const str = 'Before \x1b_Gi=1;abc\x1b\\after';
+    expect(ansis.strip(str)).toEqual('Before after');
+  });
+
+  test(`ansis.strip() PM and SOS sequences terminated with ST`, () => {
+    expect(ansis.strip('Before \x1b^pm\x1b\\after')).toEqual('Before after');
+    expect(ansis.strip('Before \x1bXsos\x1b\\after')).toEqual('Before after');
+  });
+
+  test(`ansis.strip() unterminated string sequence is kept`, () => {
+    const str = 'Before \x1b_Gi=1;abc';
+    expect(ansis.strip(str)).toEqual(str);
+  });
+});

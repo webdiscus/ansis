@@ -147,8 +147,8 @@ function Ansis (option = globalThis) {
      *
      * RegExp parts:
      *
-     * - ][^]*(?:|\\) - OSC sequence, e.g. a hyperlink or a window title:
-     *   - ] - start
+     * - [PX^_\]][^]*(?:|\\) - string sequence (OSC, DCS, APC, PM or SOS), e.g. a hyperlink, a window title or a kitty graphics command:
+     *   -  followed by ], P, X, ^ or _ - start
      *   - [^]* - text, ends at the first BEL or ESC
      *   - (?:|\\) - end, BEL or ST
      *
@@ -166,7 +166,7 @@ function Ansis (option = globalThis) {
      * @param {string} str
      * @return {string}
      */
-    strip: (str) => str.replace(/][^]*(?:|\\)|(?:\[|)[0-?]*[ -/]*[@-~]?|[ -/]*[0-OQ-WYZ`-~]/g, EMPTY_STRING),
+    strip: (str) => str.replace(/[PX^_\]][^]*(?:|\\)|(?:\[|)[0-?]*[ -/]*[@-~]?|[ -/]*[0-OQ-WYZ`-~]/g, EMPTY_STRING),
 
     /**
      * Extends the current instance with custom styles.
